@@ -67,6 +67,8 @@ static NSStackView *Stack(NSArray<NSView *> *views, NSUserInterfaceLayoutOrienta
 @property(nonatomic) BOOL notificationsDisabled;
 @property(nonatomic) BOOL notificationFailed;
 @property(nonatomic) BOOL finishedLaunching;
+@property(nonatomic) BOOL startupWindowRequested;
+@property(nonatomic) BOOL launchedFromNotification;
 @property(nonatomic) BOOL closingWindow;
 @property(nonatomic) BOOL terminationPending;
 @end
@@ -91,19 +93,32 @@ static NSStackView *Stack(NSArray<NSView *> *views, NSUserInterfaceLayoutOrienta
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notification {
     self.finishedLaunching = YES;
-    if (NSApp.isActive) [self applicationDidBecomeActive:notification];
+    if (notification.userInfo[NSApplicationLaunchUserNotificationKey]) {
+        self.launchedFromNotification = YES;
+    }
+    if (self.startupWindowRequested && !self.launchedFromNotification) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (!self.window && !self.launchedFromNotification) [self openTimerWindow];
+        });
+    }
+}
+
+- (BOOL)applicationOpenUntitledFile:(NSApplication *)application {
+    if (!self.finishedLaunching) {
+        self.startupWindowRequested = YES;
+    } else if (!self.launchedFromNotification) {
+        [self openTimerWindow];
+    }
+    return YES;
 }
 
 - (BOOL)applicationShouldHandleReopen:(NSApplication *)application hasVisibleWindows:(BOOL)visible {
-    [self showWindow];
-    [self syncNotificationsRemoving:nil requestPermission:NO];
+    [self openTimerWindow];
     return NO;
 }
 
 - (void)applicationDidBecomeActive:(NSNotification *)notification {
-    if (self.finishedLaunching && !self.window) [self showWindow];
     if (self.window.isVisible && !self.closingWindow) {
-        [self.window makeKeyAndOrderFront:nil];
         [self syncNotificationsRemoving:nil requestPermission:NO];
     }
 }
@@ -229,8 +244,9 @@ static NSStackView *Stack(NSArray<NSView *> *views, NSUserInterfaceLayoutOrienta
     NSApp.mainMenu = mainMenu;
 }
 
-- (void)showWindow {
+- (void)openTimerWindow {
     if (self.terminationPending) return;
+    [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
     if (!self.window) [self makeWindow];
     self.closingWindow = NO;
     [self render];
@@ -244,6 +260,7 @@ static NSStackView *Stack(NSArray<NSView *> *views, NSUserInterfaceLayoutOrienta
     }
     [self.window makeKeyAndOrderFront:nil];
     if (!NSApp.isActive) [self.window orderFrontRegardless];
+    [self syncNotificationsRemoving:nil requestPermission:NO];
 }
 
 - (void)render {
@@ -494,8 +511,7 @@ static NSStackView *Stack(NSArray<NSView *> *views, NSUserInterfaceLayoutOrienta
          withCompletionHandler:(void (^)(void))completionHandler {
     dispatch_async(dispatch_get_main_queue(), ^{
         if ([response.actionIdentifier isEqualToString:UNNotificationDefaultActionIdentifier]) {
-            [self showWindow];
-            [self syncNotificationsRemoving:nil requestPermission:NO];
+            [self openTimerWindow];
             completionHandler();
             return;
         }
@@ -504,6 +520,7 @@ static NSStackView *Stack(NSArray<NSView *> *views, NSUserInterfaceLayoutOrienta
             completionHandler();
             return;
         }
+        if (!self.window) self.launchedFromNotification = YES;
         NSString *identifier = response.notification.request.identifier;
         __weak AppDelegate *weakSelf = self;
         [self.pendingNotificationActions addObject:^{
