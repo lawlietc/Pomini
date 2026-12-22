@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">Pomini</title>
+  <desc id="description">一片略微倾斜的番茄，露出红色果皮、果肉和淡黄色番茄籽。</desc>
+  <path fill="#AD2B27"
+        d="M13 59
+           C12 39 36 24 64 24
+           C91 22 113 33 116 52
+           L117 63
+           C119 84 95 101 66 104
+           C39 107 15 95 12 76
+           C11 70 12 64 13 59 Z"/>
+  <path fill="#E84536"
+        d="M62 23
+           C90 21 113 32 116 51
+           C120 74 96 93 66 96
+           C39 99 15 87 12 68
+           C8 47 31 26 62 23 Z"/>
+  <path fill="#FF8368"
+        d="M62 29
+           C87 27 107 36 110 52
+           C113 71 93 87 65 90
+           C42 93 21 83 18 67
+           C14 49 35 32 62 29 Z"/>
+  <path fill="#D94735"
+        d="M30 45
+           C35 40 46 35 54 36
+           C61 37 60 45 53 51
+           C47 56 29 59 26 54
+           C24 52 26 48 30 45 Z
+           M69 37
+           C78 32 95 36 101 44
+           C106 50 101 55 93 55
+           C83 55 71 51 67 45
+           C64 42 66 39 69 37 Z
+           M31 65
+           C37 60 48 62 55 68
+           C61 73 61 79 55 82
+           C47 86 30 80 26 73
+           C24 70 27 67 31 65 Z
+           M78 64
+           C86 59 99 58 101 64
+           C104 72 88 82 76 83
+           C69 85 65 81 68 75
+           C70 70 74 67 78 64 Z"/>
+  <path fill="#FFAC86"
+        d="M63 48
+           C65 55 68 58 76 59
+           C69 61 65 66 63 74
+           C61 68 57 64 50 61
+           C57 59 61 55 63 48 Z"/>
+  <g fill="#FFE1A0">
+    <ellipse cx="35" cy="49" rx="2" ry="3" transform="rotate(59 35 49)"/>
+    <ellipse cx="44" cy="44" rx="2" ry="3" transform="rotate(48 44 44)"/>
+    <ellipse cx="48" cy="49" rx="1.8" ry="2.8" transform="rotate(42 48 49)"/>
+    <ellipse cx="77" cy="42" rx="1.8" ry="2.8" transform="rotate(-51 77 42)"/>
+    <ellipse cx="87" cy="43" rx="2" ry="3" transform="rotate(-57 87 43)"/>
+    <ellipse cx="95" cy="48" rx="2" ry="3" transform="rotate(-44 95 48)"/>
+    <ellipse cx="34" cy="71" rx="2" ry="3" transform="rotate(-55 34 71)"/>
+    <ellipse cx="43" cy="72" rx="1.8" ry="2.8" transform="rotate(-40 43 72)"/>
+    <ellipse cx="50" cy="77" rx="2" ry="3" transform="rotate(-62 50 77)"/>
+    <ellipse cx="78" cy="76" rx="2" ry="3" transform="rotate(51 78 76)"/>
+    <ellipse cx="86" cy="68" rx="2" ry="3" transform="rotate(62 86 68)"/>
+    <ellipse cx="92" cy="70" rx="1.8" ry="2.8" transform="rotate(53 92 70)"/>
+  </g>
+</svg>
