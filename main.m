@@ -6,7 +6,6 @@
 
 static NSString *const TimerCompletionCategory = @"timer-completion";
 static NSString *const ContinueTimerAction = @"continue-timer";
-static NSString *const CancelTimerAction = @"cancel-timer";
 
 static void MigrateLegacyTimerPreferences(NSUserDefaults *defaults) {
     NSString *migrationKey = @"DidMigrateLegacyTimerPreferences";
@@ -98,10 +97,8 @@ static NSStackView *Stack(NSArray<NSView *> *views, NSUserInterfaceLayoutOrienta
 
     UNNotificationAction *continueAction = [UNNotificationAction actionWithIdentifier:ContinueTimerAction
                                                                                 title:@"继续计时" options:0];
-    UNNotificationAction *cancelAction = [UNNotificationAction actionWithIdentifier:CancelTimerAction
-                                                                              title:@"取消计时" options:0];
     UNNotificationCategory *category = [UNNotificationCategory categoryWithIdentifier:TimerCompletionCategory
-                                                                             actions:@[continueAction, cancelAction]
+                                                                             actions:@[continueAction]
                                                                    intentIdentifiers:@[] options:0];
     [self.notifications setNotificationCategories:[NSSet setWithObject:category]];
 }
@@ -538,7 +535,7 @@ static NSStackView *Stack(NSArray<NSView *> *views, NSUserInterfaceLayoutOrienta
             return;
         }
         BOOL continueTiming = [response.actionIdentifier isEqualToString:ContinueTimerAction];
-        if (!continueTiming && ![response.actionIdentifier isEqualToString:CancelTimerAction]) {
+        if (!continueTiming) {
             completionHandler();
             return;
         }
