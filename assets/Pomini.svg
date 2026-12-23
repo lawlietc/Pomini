@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
   <title id="title">Pomini</title>
   <desc id="description">一片略微倾斜的番茄，露出红色果皮、果肉和淡黄色番茄籽。</desc>
+  <rect width="128" height="128" fill="#FFFFFF"/>
   <path fill="#AD2B27"
         d="M13 59
            C12 39 36 24 64 24

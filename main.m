@@ -8,6 +8,19 @@ static NSString *const TimerCompletionCategory = @"timer-completion";
 static NSString *const ContinueTimerAction = @"continue-timer";
 static NSString *const CancelTimerAction = @"cancel-timer";
 
+static void MigrateLegacyTimerPreferences(NSUserDefaults *defaults) {
+    NSString *migrationKey = @"DidMigrateLegacyTimerPreferences";
+    if ([defaults boolForKey:migrationKey]) return;
+
+    NSDictionary *legacy = [defaults persistentDomainForName:@"local.yami.pomodoro"];
+    for (NSString *key in @[@"Durations", @"Session"]) {
+        if (![defaults objectForKey:key] && legacy[key]) {
+            [defaults setObject:legacy[key] forKey:key];
+        }
+    }
+    [defaults setBool:YES forKey:migrationKey];
+}
+
 static NSString *CountdownText(NSTimeInterval remaining) {
     long long seconds = (long long)ceil(remaining);
     if (seconds >= 3600) {
@@ -76,7 +89,9 @@ static NSStackView *Stack(NSArray<NSView *> *views, NSUserInterfaceLayoutOrienta
 @implementation AppDelegate
 
 - (void)applicationWillFinishLaunching:(NSNotification *)notification {
-    self.timer = [[PomodoroTimer alloc] initWithDefaults:NSUserDefaults.standardUserDefaults];
+    NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+    MigrateLegacyTimerPreferences(defaults);
+    self.timer = [[PomodoroTimer alloc] initWithDefaults:defaults];
     self.notifications = UNUserNotificationCenter.currentNotificationCenter;
     self.notifications.delegate = self;
     self.pendingNotificationActions = [NSMutableArray array];
@@ -191,10 +206,15 @@ static NSStackView *Stack(NSArray<NSView *> *views, NSUserInterfaceLayoutOrienta
     save.keyEquivalent = @"\r";
     NSButton *back = [self button:@"返回" action:@selector(closeSettings:)];
     back.keyEquivalent = @"\033";
+    NSString *version = [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
+    NSTextField *versionLabel = [NSTextField labelWithString:[NSString stringWithFormat:@"版本 %@", version]];
+    versionLabel.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+    versionLabel.textColor = NSColor.secondaryLabelColor;
     self.settingsPanel = Stack(@[[self minutesRow:@"专注" field:self.focusField],
                                 [self minutesRow:@"休息" field:self.breakField],
                                 self.settingsMessage,
-                                Stack(@[back, save], NSUserInterfaceLayoutOrientationHorizontal)],
+                                Stack(@[back, save], NSUserInterfaceLayoutOrientationHorizontal),
+                                versionLabel],
                                NSUserInterfaceLayoutOrientationVertical);
 
     self.notificationMessage = [NSTextField labelWithString:@""];
@@ -249,6 +269,8 @@ static NSStackView *Stack(NSArray<NSView *> *views, NSUserInterfaceLayoutOrienta
     [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
     if (!self.window) [self makeWindow];
     self.closingWindow = NO;
+    BOOL running = !self.timer.isPaused && [self.timer remainingAtDate:NSDate.date] > 0;
+    [self syncNotificationsRemoving:nil requestPermission:running];
     [self render];
     if (NSApp.isHidden) [NSApp unhide:nil];
     if (!NSApp.isActive) {
@@ -260,7 +282,6 @@ static NSStackView *Stack(NSArray<NSView *> *views, NSUserInterfaceLayoutOrienta
     }
     [self.window makeKeyAndOrderFront:nil];
     if (!NSApp.isActive) [self.window orderFrontRegardless];
-    [self syncNotificationsRemoving:nil requestPermission:NO];
 }
 
 - (void)render {
@@ -429,7 +450,8 @@ static NSStackView *Stack(NSArray<NSView *> *views, NSUserInterfaceLayoutOrienta
         dispatch_async(dispatch_get_main_queue(), ^{
             for (UNNotificationRequest *request in pending) {
                 if ([request.identifier isEqualToString:identifier] &&
-                    [request.content.categoryIdentifier isEqualToString:TimerCompletionCategory]) {
+                    [request.content.categoryIdentifier isEqualToString:TimerCompletionCategory] &&
+                    request.content.attachments.count == 0) {
                     [self finishNotificationWorkWithError:nil];
                     return;
                 }
